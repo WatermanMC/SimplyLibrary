@@ -1,10 +1,10 @@
 package com.github.WatermanMC.SimplyLibrary.api;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ConcurrentModificationException;
-import java.util.List;
 
 /**
  * A command builder interface for easier creating PaperMC commands
@@ -16,20 +16,10 @@ import java.util.List;
  * @author WatermanMC
  */
 public interface SimplyCommandBuilder {
-
-    /**
-     * Sets a list of alternative names for the command
-     *
-     * @param aliases A list of strings representing command aliases
-     * @return This builder instance for chaining
-     */
-    SimplyCommandBuilder aliases(@NotNull List<String> aliases);
-
     /**
      * Sets alternative names for the command using varargs
      *
      * @param aliases One or more strings representing command aliases
-     * @return This builder instance for chaining
      */
     SimplyCommandBuilder aliases(@NotNull String... aliases);
 
@@ -66,21 +56,40 @@ public interface SimplyCommandBuilder {
     SimplyCommandBuilder onlyPlayers(boolean onlyPlayers);
 
     /**
-     * Sets the message sent to non-player senders if {@link #onlyPlayers(boolean)} is true
+     * Sets the message sent to non-player senders if {@link #onlyPlayers(boolean)} is true,
      *
-     * @param message The error message to display
+     * @param message The error message to display, {@link MiniMessage} only
      * @return This builder instance for chaining
      */
     SimplyCommandBuilder onlyPlayersMessage(@NotNull String message);
 
     /**
-     * Sets the message sent when a user lacks the required permission on {@link #permission(String)}, {@link MiniMessage} supported only
+     * Sets the message sent to non-player senders if {@link #onlyPlayers(boolean)} is true
+     * {@link Component} is used here for more customizability<p>
+     * <b>NOTE: This always overrides the {@link #onlyPlayersMessage(String)} if you call them both</b>
+     *
+     * @param component The error message to display using {@link Component}
+     * @return This builder instance for chaining
+     */
+    SimplyCommandBuilder onlyPlayersMessageC(@NotNull Component component);
+
+    /**
+     * Sets the message sent when a user lacks the required permission on {@link #permission(String)}
      *
      * @param message The No Permission message, {@link MiniMessage} only
      * @return This builder instance for chaining
      */
     SimplyCommandBuilder permissionMessage(@NotNull String message);
 
+    /**
+     *  Sets the message sent when a user lacks the required permission on {@link #permission(String)}
+     * {@link Component} is used here for more customizability<p>
+     * <b>NOTE: This always overrides the {@link #permission(String)} if you call them both</b>
+     *
+     * @param component The No Permission message using {@link Component}
+     * @return This builder instance for chaining
+     */
+    SimplyCommandBuilder permissionMessageC(@NotNull Component component);
 
     /**
      * Sets whether arguments are strictly required for the command to execute
@@ -98,6 +107,15 @@ public interface SimplyCommandBuilder {
      */
     SimplyCommandBuilder usageMessage(@NotNull String message);
 
+    /**
+     * Sets the usage message shown when the command is used incorrectly
+     * {@link Component} is used here for more customizability<p>
+     * <b>NOTE: This always overrides the {@link #usageMessage(String)} if you call them both</b>
+     *
+     * @param component The usage message using {@link Component}
+     * @return This builder instance for chaining
+     */
+    SimplyCommandBuilder usageMessageC(@NotNull Component component);
     /**
      * The main execution logic on the command and arguments<br>
      * Use the Paper API for logic

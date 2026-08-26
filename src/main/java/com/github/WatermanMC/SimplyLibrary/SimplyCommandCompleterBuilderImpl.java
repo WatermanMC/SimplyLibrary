@@ -74,7 +74,7 @@ class SimplyCommandCompleterBuilderImpl implements SimplyCommandCompleterBuilder
             });
 
         } catch (Exception e) {
-            Bukkit.getLogger().severe("SimplyLibrary: Failed to inject tab completer for command '" + commandExecutor + "'!");
+            SimplyLibrary.getLogger().severe("SimplyLibrary: Failed to inject tab completer for command '" + commandExecutor + "'!");
         }
     }
 }

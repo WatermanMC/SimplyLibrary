@@ -1,7 +1,10 @@
 package com.github.WatermanMC.SimplyLibrary;
 
 import com.github.WatermanMC.SimplyLibrary.api.*;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.logging.Logger;
 
 /**
  * SimplyLibrary API
@@ -15,8 +18,10 @@ public class SimplyLibrary {
     private final SimplyTimersImpl timers;
     private final SimplyTextUtilsImpl textUtils;
     private final SimplyPlayerSkinUtilsImpl playerSkinUtils;
+    private static Main plugin;
 
-    SimplyLibrary(Main plugin) {
+    SimplyLibrary(@NotNull Main plugin) {
+        SimplyLibrary.plugin = plugin;
         this.economy = new SimplyEconomyImpl(plugin);
         this.timers = new SimplyTimersImpl(plugin);
         this.textUtils = new SimplyTextUtilsImpl();
@@ -95,5 +100,10 @@ public class SimplyLibrary {
      */
     public SimplyCommandCompleterBuilder getCommandCompleterBuilder(@NotNull String commandExecutor) {
         return new SimplyCommandCompleterBuilderImpl(commandExecutor);
+    }
+
+    @ApiStatus.Internal
+    static @NotNull Logger getLogger() {
+        return plugin.getLogger();
     }
 }

@@ -1,45 +1,32 @@
 package com.github.WatermanMC.SimplyLibrary;
 
 import com.github.WatermanMC.SimplyLibrary.api.CommandExecutor;
-import com.github.WatermanMC.SimplyLibrary.api.SimplyCommandBuilder;import org.bukkit.Bukkit;
+import com.github.WatermanMC.SimplyLibrary.api.SimplyCommandBuilder;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
-import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-
-import java.lang.reflect.Field;
 import java.util.*;
 
 class SimplyCommandBuilderImpl extends Command implements SimplyCommandBuilder {
     private String namespace = "simplylibrary";
     private String permission;
     private String permissionMessage = "<red>You don't have permission to use this command!";
+    private Component permissionMessageComponent = null;
     private String usageMessage = "<red>Invalid Usage!";
+    private Component usageMessageComponent = null;
     private String onlyPlayersMessage = "<red>Only players can use this command!";
+    private Component onlyPlayersMessageComponent = null;
     private boolean requireArgs = false;
     private boolean onlyPlayers = false;
     private CommandExecutor commandExecutor;
-    private static Field commandMapField;
     private final SimplyLibrary lib = SimplyLibrary.getInstance();
 
-    static {
-        try {
-            commandMapField = Bukkit.getServer().getClass().getDeclaredField("commandMap");
-            commandMapField.setAccessible(true);
-        } catch (Exception ignored) {
-        }
-    }
-
-    SimplyCommandBuilderImpl(String name) {
+    SimplyCommandBuilderImpl(@NotNull String name) {
         super(name);
-        this.description = "A command made using SimplyCommandBuilder";
-    }
-
-    @Override
-    public SimplyCommandBuilderImpl aliases(@NotNull List<String> aliases) {
-        this.setAliases(aliases);
-        return this;
+        this.description = "A command made using SimplyLibrary";
     }
 
     public SimplyCommandBuilderImpl aliases(@NotNull String... aliases) {
@@ -79,14 +66,32 @@ class SimplyCommandBuilderImpl extends Command implements SimplyCommandBuilder {
     }
 
     @Override
+    public SimplyCommandBuilderImpl onlyPlayersMessageC(@NotNull Component component) {
+        this.onlyPlayersMessageComponent = component;
+        return this;
+    }
+
+    @Override
     public SimplyCommandBuilderImpl permissionMessage(@NotNull String message) {
         this.permissionMessage = message;
         return this;
     }
 
     @Override
+    public SimplyCommandBuilderImpl permissionMessageC(@NotNull Component component) {
+        this.permissionMessageComponent = component;
+        return this;
+    }
+
+    @Override
     public SimplyCommandBuilderImpl usageMessage(@NotNull String message) {
         this.usageMessage = message;
+        return this;
+    }
+
+    @Override
+    public SimplyCommandBuilderImpl usageMessageC(@NotNull Component component) {
+        this.usageMessageComponent = component;
         return this;
     }
 
@@ -106,33 +111,62 @@ class SimplyCommandBuilderImpl extends Command implements SimplyCommandBuilder {
     public boolean execute(@NotNull CommandSender sender,
                            @NotNull String label,
                            @NotNull String[] args) {
+        if (commandExecutor == null)
+            throw new IllegalStateException("CommandExecutor has not been set!");
+
+        var ctx = new CommandContextImpl(sender, label, args);
 
         if (onlyPlayers && !(sender instanceof Player)) {
-            lib.getTextUtils().sendMessage(sender, onlyPlayersMessage);
+            if (onlyPlayersMessageComponent != null) {
+                this.onlyPlayersMessage = null;
+                sender.sendMessage(onlyPlayersMessageComponent);
+                return true;
+            }
+
+            if (onlyPlayersMessage != null)
+                lib.getTextUtils().sendMessage(sender, onlyPlayersMessage);
             return true;
         }
 
-
         if (permission != null && !sender.hasPermission(permission)) {
-            lib.getTextUtils().sendMessage(sender, permissionMessage);
+            if (permissionMessageComponent != null) {
+                this.permissionMessage = null;
+                sender.sendMessage(permissionMessageComponent);
+                return true;
+            }
+
+            if (permissionMessage != null)
+                lib.getTextUtils().sendMessage(sender, permissionMessage);
             return true;
         }
 
         if (args.length == 0) {
-            if (requireArgs) {
-                lib.getTextUtils().sendMessage(sender, usageMessage);
-            } else if (commandExecutor != null) {
-                commandExecutor.execute(sender, (Player) sender, args);
+            if (usageMessageComponent != null) {
+                this.usageMessage = null;
+                sender.sendMessage(usageMessageComponent);
+                return true;
             }
+
+            if (requireArgs && usageMessage != null)
+                lib.getTextUtils().sendMessage(sender, usageMessage);
+            else
+                commandExecutor.execute(ctx);
             return true;
         }
 
         if (commandExecutor != null) {
-            commandExecutor.execute(sender, (Player) sender, args);
+            commandExecutor.execute(ctx);
             return true;
         }
 
-        lib.getTextUtils().sendMessage(sender, usageMessage);
+        if (usageMessageComponent != null) {
+            this.usageMessage = null;
+            sender.sendMessage(usageMessageComponent);
+            return true;
+        }
+
+        if (usageMessage != null)
+            lib.getTextUtils().sendMessage(sender, usageMessage);
         return true;
     }
 
@@ -144,10 +178,10 @@ class SimplyCommandBuilderImpl extends Command implements SimplyCommandBuilder {
                     "'.build()' must be called on the main thread!");
 
         try {
-            CommandMap commandMap = (CommandMap) commandMapField.get(Bukkit.getServer());
+            var commandMap = Bukkit.getCommandMap();
             commandMap.register(this.namespace, this);
         } catch (Exception e) {
-            Bukkit.getLogger().severe("SimplyLibrary: Failed to make command: " + getName());
+            SimplyLibrary.getLogger().severe("SimplyLibrary: Failed to make command: " + getName());
         }
     }
 }
