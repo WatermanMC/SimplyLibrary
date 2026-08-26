@@ -78,7 +78,7 @@ Add the dependency:
 	}
 ```
 
-**[Javadocs](https://jitpack.io/com/github/WatermanMC/SimplyLibrary/1.0-BETA/javadoc/)**<br>
+**[Javadocs](https://jitpack.io/com/github/WatermanMC/SimplyLibrary/2.0-BETA/javadoc/)**<br>
 **[Example codes using SimplyLibrary](https://github.com/WatermanMC/SimplyLibrary/wiki)**
 
 ---
