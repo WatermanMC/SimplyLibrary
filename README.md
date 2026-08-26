@@ -38,7 +38,7 @@ Dependency:
 	<dependency>
 	    <groupId>com.github.WatermanMC</groupId>
 	    <artifactId>SimplyLibrary</artifactId>
-	    <version>1.0-BETA</version>
+	    <version>2.0-BETA</version>
 	</dependency>
 ```
 
@@ -56,7 +56,7 @@ Add it in your `settings.gradle.kts` at the end of repositories:
 Add the dependency:
 ```kotlin
 	dependencies {
-	        implementation("com.github.WatermanMC:SimplyLibrary:1.0-BETA")
+	        implementation("com.github.WatermanMC:SimplyLibrary:2.0-BETA")
 	}
 ```
 
@@ -74,7 +74,7 @@ Add it in your root `settings.gradle` at the end of repositories:
 Add the dependency:
 ```groovy
 	dependencies {
-	        implementation 'com.github.WatermanMC:SimplyLibrary:1.0-BETA'
+	        implementation 'com.github.WatermanMC:SimplyLibrary:2.0-BETA'
 	}
 ```
 
