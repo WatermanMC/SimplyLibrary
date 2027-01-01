@@ -1,6 +1,8 @@
 # SimplyLibrary
 **SimplyLibrary** is a lightweight and powerful library aims to simplify **Paper API** to make coding plugins more easier and quicker
 
+*Disclaimer: SimplyLibrary is not required to run my other plugins, its for other devs :D*
+
 ---
 
 ## Requirements
